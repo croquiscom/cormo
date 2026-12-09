@@ -1,5 +1,20 @@
 # cormo
 
+## 3.0.0
+
+### Major Changes
+
+- 8c0eadd: Replace `ioredis` with `redis` (node-redis 6), the client the Redis project recommends, for the Redis adapter and `redis_cache`.
+  
+  - `redis_cache.client` must now be a node-redis client. cormo connects it if it is not open yet.
+  - cormo talks RESP2 to Redis, so any Redis version keeps working.
+  
+  Also update `chalk` to 6.
+- 336d597: Publish as ES modules only and require Node.js 22.15 or later.
+  
+  - The CommonJS build (`lib/cjs`) is removed. CommonJS code can still load the packages with `require()` on Node.js versions that support `require(esm)`.
+  - `cormo check-schemas -r <module>` loads ES modules as well as CommonJS modules.
+
 ## 2.11.0
 
 ### Minor Changes
