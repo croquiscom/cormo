@@ -65,6 +65,16 @@ export interface AdapterSettingsMySQL {
   authPlugins?: {
     [plugin: string]: ({ connection, command }: { connection: any; command: any }) => (data: any) => Buffer;
   };
+  /**
+   * Lets mysql2 ask the server for its RSA public key to send the password
+   * (`caching_sha2_password` / `sha256_password`) over a connection without TLS.
+   * mysql2 3.26+ disables this by default. Prefer `ssl` or `serverPublicKey`.
+   */
+  allowPublicKeyRetrieval?: boolean;
+  /**
+   * The server's trusted RSA public key (PEM), used to send the password over a connection without TLS.
+   */
+  serverPublicKey?: string;
   reconnect_if_read_only?: boolean;
   hide_unknown_error?: boolean;
 }
@@ -888,6 +898,8 @@ export class MySQLAdapter extends SQLAdapterBase {
         user: await settings.user,
         ssl: settings.ssl,
         authPlugins: settings.authPlugins,
+        allowPublicKeyRetrieval: settings.allowPublicKeyRetrieval,
+        serverPublicKey: settings.serverPublicKey,
       });
     } catch (error: any) {
       if (error.code === 'ER_ACCESS_DENIED_ERROR') {
@@ -918,6 +930,8 @@ export class MySQLAdapter extends SQLAdapterBase {
       user: await settings.user,
       ssl: settings.ssl,
       authPlugins: settings.authPlugins,
+      allowPublicKeyRetrieval: settings.allowPublicKeyRetrieval,
+      serverPublicKey: settings.serverPublicKey,
     });
     this._client._node_id = 'MASTER';
     this._client.queryAsync = util.promisify(this._client.query);
@@ -943,6 +957,8 @@ export class MySQLAdapter extends SQLAdapterBase {
           user: await replica.user,
           ssl: settings.ssl,
           authPlugins: settings.authPlugins,
+          allowPublicKeyRetrieval: settings.allowPublicKeyRetrieval,
+          serverPublicKey: settings.serverPublicKey,
         });
         read_client._node_id = `SLAVE${i + 1}`;
         read_client.queryAsync = util.promisify(read_client.query);

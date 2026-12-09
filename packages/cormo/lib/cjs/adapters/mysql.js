@@ -797,6 +797,8 @@ class MySQLAdapter extends sql_base_js_1.SQLAdapterBase {
                 user: await settings.user,
                 ssl: settings.ssl,
                 authPlugins: settings.authPlugins,
+                allowPublicKeyRetrieval: settings.allowPublicKeyRetrieval,
+                serverPublicKey: settings.serverPublicKey,
             });
         }
         catch (error) {
@@ -830,6 +832,8 @@ class MySQLAdapter extends sql_base_js_1.SQLAdapterBase {
             user: await settings.user,
             ssl: settings.ssl,
             authPlugins: settings.authPlugins,
+            allowPublicKeyRetrieval: settings.allowPublicKeyRetrieval,
+            serverPublicKey: settings.serverPublicKey,
         });
         this._client._node_id = 'MASTER';
         this._client.queryAsync = util_1.default.promisify(this._client.query);
@@ -854,6 +858,8 @@ class MySQLAdapter extends sql_base_js_1.SQLAdapterBase {
                     user: await replica.user,
                     ssl: settings.ssl,
                     authPlugins: settings.authPlugins,
+                    allowPublicKeyRetrieval: settings.allowPublicKeyRetrieval,
+                    serverPublicKey: settings.serverPublicKey,
                 });
                 read_client._node_id = `SLAVE${i + 1}`;
                 read_client.queryAsync = util_1.default.promisify(read_client.query);

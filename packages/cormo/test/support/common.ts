@@ -22,6 +22,8 @@ const db_configs: { [db: string]: any } = {
       port: 21863,
     },
     user: 'cormo_test',
+    // the test server uses caching_sha2_password without TLS
+    allowPublicKeyRetrieval: true,
   },
   postgresql: {
     implicit_apply_schemas: true,

@@ -36,6 +36,16 @@ export interface AdapterSettingsMySQL {
             command: any;
         }) => (data: any) => Buffer;
     };
+    /**
+     * Lets mysql2 ask the server for its RSA public key to send the password
+     * (`caching_sha2_password` / `sha256_password`) over a connection without TLS.
+     * mysql2 3.26+ disables this by default. Prefer `ssl` or `serverPublicKey`.
+     */
+    allowPublicKeyRetrieval?: boolean;
+    /**
+     * The server's trusted RSA public key (PEM), used to send the password over a connection without TLS.
+     */
+    serverPublicKey?: string;
     reconnect_if_read_only?: boolean;
     hide_unknown_error?: boolean;
 }

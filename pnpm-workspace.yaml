@@ -1,5 +1,8 @@
 packages:
   - packages/*
 
+# cormo-graphql uses the cormo in this repository when it satisfies its range
+linkWorkspacePackages: true
+
 allowBuilds:
   sqlite3: true
