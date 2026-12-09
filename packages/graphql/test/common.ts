@@ -6,6 +6,8 @@ const db_configs: { [db: string]: any } = {
     host: '127.0.0.1',
     port: 21860,
     user: 'cormo_test',
+    // the test server uses caching_sha2_password without TLS
+    allowPublicKeyRetrieval: true,
   },
 };
 

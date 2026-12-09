@@ -1,4 +1,7 @@
 #!/usr/bin/env node
 
-var path = require('path');
-require(path.resolve(__dirname, '../lib/index.js')).Command.run(process.argv);
+// the commands load modules with require(), so run the CommonJS build
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+require('../lib/cjs/index.js').Command.run(process.argv);

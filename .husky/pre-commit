@@ -1,1 +1,7 @@
+if command -v betterleaks >/dev/null 2>&1; then
+  betterleaks git --staged --no-banner --redact --config .betterleaks.toml .
+else
+  echo "betterleaks is not installed; skipping secret scan. (brew install betterleaks)"
+fi
+
 pnpm exec lint-staged
