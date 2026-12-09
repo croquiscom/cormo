@@ -1,4 +1,4 @@
-import * as cormo from '../../lib/esm/index.js';
+import * as cormo from '../../lib/index.js';
 
 const connection = new cormo.Connection('mysql', {
   implicit_apply_schemas: true,

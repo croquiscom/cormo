@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 
-// the commands load modules with require(), so run the CommonJS build
-import { createRequire } from 'node:module';
+import { Command } from '../lib/index.js';
 
-const require = createRequire(import.meta.url);
-require('../lib/cjs/index.js').Command.run(process.argv);
+await Command.run(process.argv);

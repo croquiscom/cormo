@@ -1,6 +1,6 @@
 import * as cormo from '../../src/index.js';
 
-const dirname = typeof __dirname === 'undefined' ? import.meta.dirname : __dirname;
+const dirname = import.meta.dirname;
 
 const db_configs: { [db: string]: any } = {
   mongodb: {

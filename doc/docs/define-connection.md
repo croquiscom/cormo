@@ -24,7 +24,7 @@ if (process.env.NODE_ENV === 'test') {
   Config = {
     database_type: 'sqlite3',
     database_settings: {
-      database: __dirname + '/test.sqlite3',
+      database: import.meta.dirname + '/test.sqlite3',
     },
   };
 } else {
