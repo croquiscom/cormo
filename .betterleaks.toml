@@ -1,6 +1,6 @@
 # cormo_test is the password of the local test databases (docker-compose.yml and the test workflow)
 filter = '''
-finding["secret"] == "not_a_real_value"
+finding["secret"] == "cormo_test"
 '''
 
 [extend]
