@@ -8,6 +8,7 @@
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",
     "changeset": "changeset",
+    "changeset:version": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm -r run lint && pnpm run build && changeset publish"
   },
   "devDependencies": {

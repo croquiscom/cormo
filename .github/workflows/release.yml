@@ -26,10 +26,11 @@ jobs:
         with:
           require-lockfile: true
 
+      # the version step also updates the lockfile, since it can change workspace dependency ranges
       # tags each published package as <name>@<version>
       - name: Create Release Pull Request or Publish to npm
         uses: changesets/action@v2
         with:
-          version-script: pnpm run changeset version
+          version-script: pnpm run changeset:version
           publish-script: pnpm run release
           pr-title: 'chore: release packages'
