@@ -1,0 +1,35 @@
+name: release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write # for OIDC
+  contents: write
+  pull-requests: write
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # installs Node.js from .nvmrc and pnpm from packageManager, then runs pnpm install --frozen-lockfile
+      - name: Setup pnpm
+        uses: pnpm/setup@v3
+        with:
+          require-lockfile: true
+
+      # tags each published package as <name>@<version>
+      - name: Create Release Pull Request or Publish to npm
+        uses: changesets/action@v2
+        with:
+          version-script: pnpm run changeset version
+          publish-script: pnpm run release
+          pr-title: 'chore: release packages'

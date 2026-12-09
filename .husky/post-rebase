@@ -1,7 +1,4 @@
-changed_lock_files=$(git diff --name-only ORIG_HEAD HEAD -- '**/package-lock.json')
-
-for lock_file in $changed_lock_files; do
-  dir=$(dirname "$lock_file")
-  echo "package-lock.json changed in $dir, running npm install..."
-  (cd "$dir" && npm install)
-done
+if git diff --name-only ORIG_HEAD HEAD -- pnpm-lock.yaml | grep -q .; then
+  echo "pnpm-lock.yaml changed, running pnpm install..."
+  pnpm install
+fi

@@ -16,17 +16,14 @@
     "require": "./lib/cjs/index.js"
   },
   "scripts": {
-    "prepublishOnly": "npm run lint && npm run build",
+    "prepublishOnly": "pnpm run lint && pnpm run build",
     "build": "rimraf lib && tsc -b src/tsconfig.build.cjs.json src/tsconfig.build.esm.json && echo '{\"type\":\"commonjs\"}' > lib/cjs/package.json",
     "lint": "../../node_modules/.bin/biome check .",
     "test:type": "tsc --noEmit",
     "test:unit": "NODE_ENV=test TZ=Etc/UTC vitest run",
-    "test": "npm run test:type && npm run lint && npm run test:unit --",
+    "test": "pnpm run test:type && pnpm run lint && pnpm run test:unit --",
     "test:debug": "NODE_ENV=test TZ=Etc/UTC vitest --inspect-brk --no-file-parallelism",
-    "test:cov": "npm run test:type && npm run lint && NODE_ENV=test TZ=Etc/UTC vitest run --coverage",
-    "changeset": "changeset",
-    "changeset:version": "changeset version && npm install --package-lock-only --ignore-scripts",
-    "release": "npm run lint && npm run build && npm run changeset publish"
+    "test:cov": "pnpm run test:type && pnpm run lint && NODE_ENV=test TZ=Etc/UTC vitest run --coverage"
   },
   "repository": {
     "type": "git",
@@ -45,7 +42,6 @@
     "lodash": "^4.17.23"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.0",
     "@types/lodash": "^4.17.24",
     "@types/node": "^24.12.4",
     "@types/sinon": "^21.0.0",
