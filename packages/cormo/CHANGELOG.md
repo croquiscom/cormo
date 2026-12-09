@@ -1,5 +1,16 @@
 # cormo
 
+## 2.11.0
+
+### Minor Changes
+
+- b75f552: Add the `allowPublicKeyRetrieval` and `serverPublicKey` MySQL adapter settings, passed to mysql2.
+  mysql2 3.26 and later refuse to request the server's RSA public key over a connection without TLS, which `caching_sha2_password` needs to send the password; set `ssl`, `serverPublicKey` or `allowPublicKeyRetrieval: true` for such servers.
+
+### Patch Changes
+
+- b75f552: Fix the `cormo` command, which failed to start, and `cormo version`, which could not find the package version.
+
 ## 2.10.0
 
 ### Minor Changes
