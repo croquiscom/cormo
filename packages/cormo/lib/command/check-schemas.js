@@ -1,13 +1,10 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-const path_1 = __importDefault(require("path"));
-const yargs_1 = __importDefault(require("yargs"));
-class CommandCheckSchemas {
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import yargs from 'yargs';
+export default class CommandCheckSchemas {
     constructor(argv) {
-        const args = (0, yargs_1.default)()
+        const args = yargs()
             .option('r', {
             array: true,
             description: 'preload the given module',
@@ -22,10 +19,17 @@ class CommandCheckSchemas {
     async run() {
         let has_changes = false;
         for (const module_to_load of this.modules_to_load) {
+            let loaded;
             try {
-                const loaded = require(path_1.default.resolve(process.cwd(), module_to_load));
+                loaded = await import(pathToFileURL(resolveModule(module_to_load)).href);
+            }
+            catch (error) {
+                console.log(error.toString());
+                continue;
+            }
+            try {
                 for (const obj in loaded) {
-                    if (typeof loaded[obj].getSchemaChanges === 'function') {
+                    if (typeof loaded[obj]?.getSchemaChanges === 'function') {
                         const changes = await loaded[obj].getSchemaChanges();
                         if (Array.isArray(changes)) {
                             for (const change of changes) {
@@ -38,18 +42,8 @@ class CommandCheckSchemas {
                     }
                 }
             }
-            catch (error1) {
-                if (error1.code === 'MODULE_NOT_FOUND') {
-                    try {
-                        require(path_1.default.resolve(process.cwd(), 'node_modules', module_to_load));
-                    }
-                    catch (error2) {
-                        console.log(error2.toString());
-                    }
-                }
-                else {
-                    console.log(error1.toString());
-                }
+            catch (error) {
+                console.log(error.toString());
             }
         }
         if (has_changes) {
@@ -60,4 +54,19 @@ class CommandCheckSchemas {
         }
     }
 }
-exports.default = CommandCheckSchemas;
+/**
+ * Resolves a module like require() did: a path relative to the current directory
+ * (extensions and index files are tried), or else a package in node_modules
+ */
+function resolveModule(module_to_load) {
+    const require = createRequire(path.join(process.cwd(), 'noop.js'));
+    try {
+        return require.resolve(path.resolve(process.cwd(), module_to_load));
+    }
+    catch (error) {
+        if (error.code !== 'MODULE_NOT_FOUND') {
+            throw error;
+        }
+        return require.resolve(module_to_load);
+    }
+}

@@ -227,9 +227,6 @@ importers:
       toposort-class:
         specifier: ^1.0.1
         version: 1.0.1
-      tsimportlib:
-        specifier: ^0.0.5
-        version: 0.0.5
       yargs:
         specifier: ^18.0.0
         version: 18.2.1
@@ -1869,9 +1866,6 @@ packages:
     resolution: {integrity: sha512-bLVMLPtstlZ4iMQHpFHTR7GAGj2jxi8Dg0s2h2MafAE4uSWF98FC/3MomU51iQAMf8/qDUbKWf5GxuvvVcXEhw==}
     engines: {node: '>=20'}
 
-  tsimportlib@0.0.5:
-    resolution: {integrity: sha512-qWQv/C3YB4Pwj77Z2HlORfy5EsWHcSYt66VQlMM0xZiKXwtoe1SxfpzmHX62sdJgzU6esrBGtyRIlx6O2OFPrQ==}
-
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -3455,8 +3449,6 @@ snapshots:
   tr46@6.0.0:
     dependencies:
       punycode: 2.3.1
-
-  tsimportlib@0.0.5: {}
 
   tslib@2.9.1: {}
 

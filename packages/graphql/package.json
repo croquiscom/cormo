@@ -4,20 +4,26 @@
   "description": "GraphQL support for CORMO",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.15"
   },
   "publishConfig": {
     "access": "public"
   },
-  "main": "./lib/cjs/index.js",
-  "types": "./lib/cjs/index.d.ts",
   "exports": {
-    "import": "./lib/esm/index.js",
-    "require": "./lib/cjs/index.js"
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
   },
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib"
+  ],
   "scripts": {
     "prepublishOnly": "pnpm run lint && pnpm run build",
-    "build": "rimraf lib && tsc -b src/tsconfig.build.cjs.json src/tsconfig.build.esm.json && echo '{\"type\":\"commonjs\"}' > lib/cjs/package.json",
+    "build": "rimraf lib && tsc -p src/tsconfig.build.json",
     "lint": "../../node_modules/.bin/biome check .",
     "test:type": "tsc --noEmit",
     "test:unit": "NODE_ENV=test TZ=Etc/UTC vitest run",

@@ -1,4 +1,7 @@
-import path from 'path';
+const commands: Record<string, () => Promise<{ default: new (argv: string[]) => { run(): unknown } }>> = {
+  'check-schemas': () => import('./check-schemas.js'),
+  version: () => import('./version.js'),
+};
 
 /**
  * Supports command line interface
@@ -14,13 +17,14 @@ class Command {
       console.log('Usage: cormo <command>');
       return;
     }
-    try {
-      const CommandClass = require(path.resolve(__dirname, command)).default;
-      const runner = new CommandClass(argv.slice(3));
-      return await runner.run();
-    } catch {
+    const load = Object.hasOwn(commands, command) ? commands[command] : undefined;
+    if (!load) {
       console.log(`Cannot find a CORMO command ${command}`);
+      return;
     }
+    const CommandClass = (await load()).default;
+    const runner = new CommandClass(argv.slice(3));
+    return await runner.run();
   }
 }
 
