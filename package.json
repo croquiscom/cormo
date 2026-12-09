@@ -3,10 +3,15 @@
   "private": true,
   "scripts": {
     "doc": "./builddoc.sh",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "pnpm -r run test",
+    "build": "pnpm -r run build",
+    "changeset": "changeset",
+    "release": "pnpm -r run lint && pnpm run build && changeset publish"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.15",
+    "@changesets/cli": "^3.1.0",
+    "@biomejs/biome": "2.4.15",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.5",
     "typedoc": "^0.28.19",
@@ -14,5 +19,6 @@
   },
   "lint-staged": {
     "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }

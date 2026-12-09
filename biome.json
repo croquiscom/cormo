@@ -6,7 +6,17 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/lib", "!**/build", "!**/.docusaurus", "!**/package-lock.json"]
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/lib",
+      "!**/build",
+      "!**/.docusaurus",
+      "!**/package-lock.json",
+      "!**/pnpm-lock.yaml",
+      "!.changeset",
+      "!**/CHANGELOG.md"
+    ]
   },
   "formatter": {
     "enabled": true,

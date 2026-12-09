@@ -12,7 +12,7 @@ cd ..
 cp -a doc/build/* gh-pages
 
 cd packages/cormo
-npm run doc
+pnpm run doc
 cd ../..
 
 cd gh-pages

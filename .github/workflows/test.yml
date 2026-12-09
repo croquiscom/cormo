@@ -43,31 +43,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      # installs Node.js from .nvmrc and pnpm from packageManager, then runs pnpm install --frozen-lockfile
+      - name: Setup pnpm
+        uses: pnpm/setup@v3
         with:
-          node-version: '24'
-
-      - name: Install packages
-        run: |
-          npm install
-          (cd packages/cormo ; npm install)
-          (cd packages/graphql ; npm install)
+          cache: true
+          require-lockfile: true
 
       - name: Run test
-        run: |
-          (cd packages/cormo ; npm run test:cov)
-          (cd packages/graphql ; npm run test:cov)
+        run: pnpm -r --workspace-concurrency=1 run test
 
       - name: Check file changes
         run: |
-          (cd packages/cormo ; npm run build)
-          (cd packages/graphql ; npm run build)
+          pnpm run build
           git status --short
           git diff
           git diff --quiet
-
-      - name: Coveralls
-        uses: coverallsapp/github-action@main
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
