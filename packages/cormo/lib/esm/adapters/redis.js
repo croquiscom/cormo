@@ -1,11 +1,10 @@
-import _ from 'lodash';
 import * as types from '../types.js';
 import { tableize } from '../util/inflector.js';
 import { AdapterBase, } from './base.js';
 let redis;
-const module_promise = import('ioredis')
+const module_promise = import('redis')
     .then((m) => {
-    redis = m.default;
+    redis = m;
 })
     .catch(() => {
     //
@@ -68,7 +67,7 @@ export class RedisAdapter extends AdapterBase {
             throw RedisAdapter.wrapError('unknown error', error);
         }
         try {
-            await this._client.hmset(`${tableize(model_name)}:${id}`, data);
+            await this._client.hSet(`${tableize(model_name)}:${id}`, data);
         }
         catch (error) {
             throw RedisAdapter.wrapError('unknown error', error);
@@ -101,7 +100,7 @@ export class RedisAdapter extends AdapterBase {
             throw RedisAdapter.wrapError('unknown error', error);
         }
         try {
-            await this._client.hmset(key, data);
+            await this._client.hSet(key, data);
         }
         catch (error) {
             throw RedisAdapter.wrapError('unknown error', error);
@@ -118,16 +117,14 @@ export class RedisAdapter extends AdapterBase {
         data.$_$ = ''; // ensure that there is one argument(one field) at least
         const keys = await this._getKeys(table, conditions);
         for (const key of keys) {
-            const args = _.clone(fields_to_del);
-            args.unshift(key);
             try {
-                await this._client.hdel(args);
+                await this._client.hDel(key, fields_to_del);
             }
             catch (error) {
                 throw RedisAdapter.wrapError('unknown error', error);
             }
             try {
-                await this._client.hmset(key, data);
+                await this._client.hSet(key, data);
             }
             catch (error) {
                 throw RedisAdapter.wrapError('unknown error', error);
@@ -145,7 +142,7 @@ export class RedisAdapter extends AdapterBase {
         try {
             const key = `${tableize(model_name)}:${id}`;
             if (await this._client.exists(key)) {
-                result = await this._client.hgetall(key);
+                result = await this._client.hGetAll(key);
             }
         }
         catch (error) {
@@ -164,7 +161,7 @@ export class RedisAdapter extends AdapterBase {
         const table = tableize(model_name);
         const keys = await this._getKeys(table, conditions);
         let records = await Promise.all(keys.map(async (key) => {
-            const result = (await this._client.exists(key)) ? await this._client.hgetall(key) : undefined;
+            const result = (await this._client.exists(key)) ? await this._client.hGetAll(key) : undefined;
             if (result) {
                 result.id = Number(key.substr(table.length + 1));
             }
@@ -200,7 +197,10 @@ export class RedisAdapter extends AdapterBase {
     }
     /** @internal */
     close() {
-        //
+        this._client?.close().catch(() => {
+            //
+        });
+        this._client = undefined;
     }
     /**
      * Connects to the database
@@ -212,9 +212,17 @@ export class RedisAdapter extends AdapterBase {
             console.log('Install redis module to use this adapter');
             process.exit(1);
         }
-        const methods = ['del', 'exists', 'hdel', 'hgetall', 'hmset', 'incr', 'keys', 'select'];
-        this._client = redis.createClient(settings.port || 6379, settings.host || '127.0.0.1');
-        return await this._client.select(settings.database || 0);
+        this._client = redis
+            .createClient({
+            // RESP3 (the node-redis default) needs Redis 6+; cormo needs nothing from it
+            RESP: 2,
+            socket: { host: settings.host || '127.0.0.1', port: settings.port || 6379 },
+            database: Number(settings.database || 0),
+        })
+            .on('error', () => {
+            // node-redis reconnects by itself; without a listener, an error event would crash the process
+        });
+        await this._client.connect();
     }
     /** @internal */
     valueToModel(value, property, query_record_id_as_string) {

@@ -1,11 +1,13 @@
-import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { defineConfig } from 'vitest/config';
 
-const graphqlCjs = fileURLToPath(new URL('./node_modules/graphql/index.js', import.meta.url));
+// load the graphql file that Node.js require() loads, which @croquiscom/crary-graphql (CommonJS) uses,
+// so that the tests share one graphql module instance with it (vite would pick the ES module build)
+const graphql = createRequire(import.meta.url).resolve('graphql');
 
 export default defineConfig({
   resolve: {
-    alias: [{ find: /^graphql$/, replacement: graphqlCjs }],
+    alias: [{ find: /^graphql$/, replacement: graphql }],
   },
   test: {
     globals: false,

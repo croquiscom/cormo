@@ -34,19 +34,20 @@ import('toposort-class').then((m) => {
   Toposort = m.default;
 });
 
-let redis: any;
-try {
-  import('ioredis').then((m) => {
-    redis = m.default;
+let redis: typeof import('redis') | undefined;
+const redis_module_promise = import('redis')
+  .then((m) => {
+    redis = m;
+  })
+  .catch(() => {
+    //
   });
-} catch {
-  /**/
-}
 
 type ManipulateCommand = string | { [key: string]: any };
 
 interface RedisCacheSettings {
-  client?: object;
+  /** a node-redis client. cormo connects it if it is not open */
+  client?: any;
   host?: string;
   port?: number;
   database?: number;
@@ -177,7 +178,7 @@ class Connection<AdapterType extends AdapterBase = AdapterBase> extends EventEmi
   private _redis_cache_settings: RedisCacheSettings;
 
   /** @internal */
-  private _redis_cache_client: any;
+  private _redis_cache_client?: Promise<any>;
 
   /** @internal */
   private _connected: boolean = false;
@@ -255,6 +256,14 @@ class Connection<AdapterType extends AdapterBase = AdapterBase> extends EventEmi
     }
     this._adapter.close();
     (this._adapter as any) = undefined;
+    if (this._redis_cache_client && !this._redis_cache_settings.client) {
+      this._redis_cache_client
+        .then((client) => client.close())
+        .catch(() => {
+          //
+        });
+    }
+    this._redis_cache_client = undefined;
   }
 
   /**
@@ -957,25 +966,38 @@ class Connection<AdapterType extends AdapterBase = AdapterBase> extends EventEmi
     await this.applySchemas();
   }
 
-  public _connectRedisCache() {
-    if (this._redis_cache_client) {
-      return this._redis_cache_client;
-    } else if (!redis) {
-      throw new Error('cache needs Redis');
-    } else {
-      const settings = this._redis_cache_settings;
-      const client = settings.client || redis.createClient(settings.port || 6379, settings.host || '127.0.0.1');
-      this._redis_cache_client = client;
-      if (settings.database != null) {
-        client.select(settings.database);
-        client.once('connect', () => {
-          client.send_anyways = true;
-          client.select(settings.database);
-          client.send_anyways = false;
-        });
-      }
-      return client;
+  public _connectRedisCache(): Promise<any> {
+    if (!this._redis_cache_client) {
+      this._redis_cache_client = this._createRedisCacheClient();
+      this._redis_cache_client.catch(() => {
+        this._redis_cache_client = undefined;
+      });
     }
+    return this._redis_cache_client;
+  }
+
+  private async _createRedisCacheClient() {
+    await redis_module_promise;
+    if (!redis) {
+      throw new Error('cache needs Redis');
+    }
+    const settings = this._redis_cache_settings;
+    const client =
+      settings.client ||
+      redis
+        .createClient({
+          // RESP3 (the node-redis default) needs Redis 6+; cormo needs nothing from it
+          RESP: 2,
+          socket: { host: settings.host || '127.0.0.1', port: settings.port || 6379 },
+          database: settings.database,
+        })
+        .on('error', () => {
+          // node-redis reconnects by itself; without a listener, an error event would crash the process
+        });
+    if (!client.isOpen) {
+      await client.connect();
+    }
+    return client;
   }
 
   private async _connect(settings: ConnectionSettings, count = 0) {
