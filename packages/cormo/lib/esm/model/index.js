@@ -280,15 +280,7 @@ class BaseModel {
         }
         const redis = await this._connection._connectRedisCache();
         key = 'CC.' + tableize(this._name) + ':' + key;
-        const value = await new Promise((resolve, reject) => {
-            redis.get(key, (error, v) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-                resolve(v);
-            });
-        });
+        const value = await redis.get(key);
         if (value == null) {
             throw new Error('error');
         }
@@ -297,24 +289,17 @@ class BaseModel {
     static async _saveToCache(key, ttl, data) {
         const redis = await this._connection._connectRedisCache();
         key = 'CC.' + tableize(this._name) + ':' + key;
-        await new Promise((resolve, reject) => {
-            redis.setex(key, ttl, JSON.stringify(data), (error) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-                resolve();
-            });
-        });
+        await redis.setEx(key, ttl, JSON.stringify(data));
     }
     static async removeCache(key) {
         const redis = await this._connection._connectRedisCache();
         key = 'CC.' + tableize(this._name) + ':' + key;
-        await new Promise((resolve) => {
-            redis.del(key, () => {
-                resolve();
-            });
-        });
+        try {
+            await redis.del(key);
+        }
+        catch {
+            //
+        }
     }
     /**
      * Adds a callback of after initializing

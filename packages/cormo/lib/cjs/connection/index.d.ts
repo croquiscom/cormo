@@ -14,7 +14,8 @@ type ManipulateCommand = string | {
     [key: string]: any;
 };
 interface RedisCacheSettings {
-    client?: object;
+    /** a node-redis client. cormo connects it if it is not open */
+    client?: any;
     host?: string;
     port?: number;
     database?: number;
@@ -220,7 +221,8 @@ declare class Connection<AdapterType extends AdapterBase = AdapterBase> extends 
     }, block: (transaction: Transaction) => Promise<T>): Promise<T>;
     transaction<T>(block: (transaction: Transaction) => Promise<T>): Promise<T>;
     _checkSchemaApplied(): Promise<void>;
-    _connectRedisCache(): any;
+    _connectRedisCache(): Promise<any>;
+    private _createRedisCacheClient;
     private _connect;
     private _initializeModels;
     private _checkArchive;

@@ -1,5 +1,4 @@
 import stream from 'stream';
-import _ from 'lodash';
 import { Connection } from '../connection/index.js';
 import { ColumnPropertyInternal } from '../model/index.js';
 import { Transaction } from '../transaction.js';
@@ -13,11 +12,11 @@ import {
   AdapterUpsertOptions,
 } from './base.js';
 
-let redis: any;
+let redis: typeof import('redis') | undefined;
 
-const module_promise = import('ioredis')
+const module_promise = import('redis')
   .then((m) => {
-    redis = m.default;
+    redis = m;
   })
   .catch(() => {
     //
@@ -96,7 +95,7 @@ export class RedisAdapter extends AdapterBase {
       throw RedisAdapter.wrapError('unknown error', error);
     }
     try {
-      await this._client.hmset(`${tableize(model_name)}:${id}`, data);
+      await this._client.hSet(`${tableize(model_name)}:${id}`, data);
     } catch (error: any) {
       throw RedisAdapter.wrapError('unknown error', error);
     }
@@ -132,7 +131,7 @@ export class RedisAdapter extends AdapterBase {
       throw RedisAdapter.wrapError('unknown error', error);
     }
     try {
-      await this._client.hmset(key, data);
+      await this._client.hSet(key, data);
     } catch (error: any) {
       throw RedisAdapter.wrapError('unknown error', error);
     }
@@ -154,15 +153,13 @@ export class RedisAdapter extends AdapterBase {
     data.$_$ = ''; // ensure that there is one argument(one field) at least
     const keys = await this._getKeys(table, conditions);
     for (const key of keys) {
-      const args = _.clone(fields_to_del);
-      args.unshift(key);
       try {
-        await this._client.hdel(args);
+        await this._client.hDel(key, fields_to_del);
       } catch (error: any) {
         throw RedisAdapter.wrapError('unknown error', error);
       }
       try {
-        await this._client.hmset(key, data);
+        await this._client.hSet(key, data);
       } catch (error: any) {
         throw RedisAdapter.wrapError('unknown error', error);
       }
@@ -190,7 +187,7 @@ export class RedisAdapter extends AdapterBase {
     try {
       const key = `${tableize(model_name)}:${id}`;
       if (await this._client.exists(key)) {
-        result = await this._client.hgetall(key);
+        result = await this._client.hGetAll(key);
       }
     } catch (error: any) {
       throw RedisAdapter.wrapError('unknown error', error);
@@ -213,7 +210,7 @@ export class RedisAdapter extends AdapterBase {
     const keys = await this._getKeys(table, conditions);
     let records: any[] = await Promise.all(
       keys.map(async (key: any) => {
-        const result = (await this._client.exists(key)) ? await this._client.hgetall(key) : undefined;
+        const result = (await this._client.exists(key)) ? await this._client.hGetAll(key) : undefined;
         if (result) {
           result.id = Number(key.substr(table.length + 1));
         }
@@ -265,7 +262,10 @@ export class RedisAdapter extends AdapterBase {
 
   /** @internal */
   public close(): void {
-    //
+    this._client?.close().catch(() => {
+      //
+    });
+    this._client = undefined;
   }
 
   /**
@@ -279,9 +279,17 @@ export class RedisAdapter extends AdapterBase {
       process.exit(1);
     }
 
-    const methods = ['del', 'exists', 'hdel', 'hgetall', 'hmset', 'incr', 'keys', 'select'];
-    this._client = redis.createClient(settings.port || 6379, settings.host || '127.0.0.1');
-    return await this._client.select(settings.database || 0);
+    this._client = redis
+      .createClient({
+        // RESP3 (the node-redis default) needs Redis 6+; cormo needs nothing from it
+        RESP: 2,
+        socket: { host: settings.host || '127.0.0.1', port: settings.port || 6379 },
+        database: Number(settings.database || 0),
+      })
+      .on('error', () => {
+        // node-redis reconnects by itself; without a listener, an error event would crash the process
+      });
+    await this._client.connect();
   }
 
   /** @internal */

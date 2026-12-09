@@ -49,8 +49,8 @@
   "dependencies": {
     "chalk": "^6.0.1",
     "inflected": "^2.1.0",
-    "ioredis": "^6.1.1",
     "lodash": "^4.17.23",
+    "redis": "^6.4.0",
     "toposort-class": "^1.0.1",
     "tsimportlib": "^0.0.5",
     "yargs": "^18.0.0"
