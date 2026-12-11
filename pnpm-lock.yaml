@@ -286,7 +286,7 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1(graphql@17.1.0)
       cormo:
-        specifier: ^3.0.0
+        specifier: ^3.0.1
         version: link:../cormo
       lodash:
         specifier: ^4.17.23

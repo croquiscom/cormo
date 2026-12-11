@@ -1,5 +1,16 @@
 # cormo-graphql
 
+## 3.1.0
+
+### Minor Changes
+
+- 2702bec: Update `@croquiscom/crary-graphql` to 3, published as ES modules only.
+
+### Patch Changes
+
+- Updated dependencies [225aa2a]
+  - cormo@3.0.1
+
 ## 3.0.0
 
 ### Major Changes

@@ -1,5 +1,11 @@
 # cormo
 
+## 3.0.1
+
+### Patch Changes
+
+- 225aa2a: Fix `manipulate(['deleteAll'])` failing with `rejected` on adapters without `deleteAllIgnoringConstraint` (MongoDB, Redis) when models have `integrity: 'restrict'`: it now deletes through the adapter and ignores integrity, as the other adapters do.
+
 ## 3.0.0
 
 ### Major Changes
