@@ -1,8 +1,9 @@
 import { createRequire } from 'node:module';
 import { defineConfig } from 'vitest/config';
 
-// load the graphql file that Node.js require() loads, which @croquiscom/crary-graphql 2 (CommonJS) uses,
-// so that the tests share one graphql module instance with it (vite would pick the ES module build)
+// load the graphql file that Node.js resolves rather than the one vite picks ("module" for
+// graphql 16, the "development" condition for graphql 17), so that the tests share one graphql
+// module instance with @croquiscom/crary-graphql
 const graphql = createRequire(import.meta.url).resolve('graphql');
 
 export default defineConfig({
