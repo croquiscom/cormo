@@ -175,6 +175,33 @@ export default function (models: { User: typeof UserRef; Post: typeof PostRef; c
       expect(await C.count()).toBe(0);
       expect(await D.count()).toBe(0);
     });
+
+    it('run while children are slow to delete', async () => {
+      await models.connection!.manipulate([
+        { create_a: { id: 'a1', value: 1 } },
+        { create_c: { id: 'c1', value: 3 } },
+        { create_b: { id: 'b1', value: 2, a_id: 'a1', c_id: 'c1' } },
+        { create_d: { value: 4, c_id: 'c1' } },
+      ]);
+      // adapters without deleteAllIgnoringConstraint delete each model with adapter.delete
+      const adapter = models.connection!.adapter;
+      const original_delete = adapter.delete;
+      adapter.delete = async function (this: typeof adapter, model_name, ...args) {
+        if (model_name === 'B' || model_name === 'D') {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return await original_delete.call(this, model_name, ...args);
+      };
+      try {
+        await models.connection!.manipulate(['deleteAll']);
+      } finally {
+        adapter.delete = original_delete;
+      }
+      expect(await A.count()).toBe(0);
+      expect(await B.count()).toBe(0);
+      expect(await C.count()).toBe(0);
+      expect(await D.count()).toBe(0);
+    });
   });
 
   it('find record', async () => {
