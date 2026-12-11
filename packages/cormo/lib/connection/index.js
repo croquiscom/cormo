@@ -859,7 +859,16 @@ class Connection extends EventEmitter {
         }
         catch (error) {
             if (error.message === 'not implemented') {
-                await Promise.all(model_list.map(async (model_name) => this.models[model_name]?.where().delete({ skip_log: true })));
+                // delete through the adapter, not through a query: a query applies integrity (e.g. 'restrict'),
+                // which fails while another model's records are still being deleted
+                await Promise.all(model_list.map(async (model_name) => {
+                    const model_class = this.models[model_name];
+                    if (!model_class) {
+                        return;
+                    }
+                    await model_class._checkReady();
+                    await this.adapter.delete(model_name, [], { orders: [] });
+                }));
                 return;
             }
             throw error;
