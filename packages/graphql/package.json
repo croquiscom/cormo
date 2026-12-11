@@ -42,7 +42,7 @@
   },
   "homepage": "https://github.com/croquiscom/cormo",
   "dependencies": {
-    "@croquiscom/crary-graphql": "^2.0.0",
+    "@croquiscom/crary-graphql": "^3.0.1",
     "cormo": "^3.0.0",
     "lodash": "^4.17.23"
   },

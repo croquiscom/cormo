@@ -59,3 +59,12 @@ jobs:
           git status --short
           git diff
           git diff --quiet
+
+      # graphql is a peer dependency (^16 || ^17) of cormo-graphql and the repository tests with 17
+      - name: Test cormo-graphql with graphql 16
+        working-directory: packages/graphql
+        run: |
+          pnpm add -D graphql@^16.14.0
+          pnpm run test
+          pnpm run build
+          node --input-type=module -e "await import('./lib/index.js')"
